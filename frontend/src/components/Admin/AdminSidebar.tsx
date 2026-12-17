@@ -56,6 +56,18 @@ export default function AdminSidebar({
 }: AdminSidebarProps) {
   const pathname = usePathname();
 
+  const initials = (name: string) => {
+    return (
+      name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase())
+        .join('') || '?'
+    );
+  };
+
+
   return (
     <Box
       sx={{
@@ -89,11 +101,11 @@ export default function AdminSidebar({
               background: 'linear-gradient(135deg, #5b7cff 0%, #b5179e 100%)',
             }}
           >
-            I
+            {user ? initials(user.name) : '?'}
           </Box>
         ) : (
           <Link href="/admin/dashboard" onClick={onNavigate} aria-label="Invoicy - tableau de bord">
-            <Image src="/images/Invoicy-dash-dark.png" width={104} height={40} alt="Invoicy" priority />
+           
           </Link>
         )}
         {onToggleCollapse && !collapsed && (
