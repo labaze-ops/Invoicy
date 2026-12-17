@@ -1,0 +1,7 @@
+Hello {{ name }},
+
+Invoice {{ invoice_number }}, due on {{ due_date }}, has remained outstanding for several weeks.
+Please arrange payment or contact us so that we can discuss the situation.
+
+Regards,
+The Invoicy team

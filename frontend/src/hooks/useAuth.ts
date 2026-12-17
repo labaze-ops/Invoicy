@@ -1,50 +1,62 @@
 // hooks/useAuth.ts
-import { useState, useEffect } from "react"; 
-import { User } from '@/type/User';
+import { useState, useEffect } from "react";
+
+type AuthUser = {
+  email: string;
+  roles: string[];
+  firstname?: string;
+  lastname?: string;
+};
 
 const useAuth = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [tokenExpired, setTokenExpired] = useState(false);
-  const [userData, setUserData] = useState<User | null>(null); 
+  const [userData, setUserData] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    let active = true;
 
-    if (!token) {
-      setIsAuthenticated(false);
-      setLoading(false);
-      return;
-    }
+    const loadCurrentUser = async () => {
+      try {
+        const response = await fetch(`${process.env.API_URL}/profile`, {
+          credentials: "include",
+          cache: "no-store",
+        });
 
-    try {
-      const [, payloadBase64] = token.split(".");
-      const payloadJson = atob(payloadBase64);
-      const payload = JSON.parse(payloadJson);
+        if (!active) return;
 
-      const { exp } = payload;
-      const now = Math.floor(Date.now() / 1000);
-      const timeLeft = exp - now;
+        if (response.status === 401) {
+          setTokenExpired(true);
+          setIsAuthenticated(false);
+          setUserData(null);
+          return;
+        }
 
-      if (timeLeft <= 0) {
-        setTokenExpired(true);
-        localStorage.removeItem("token");
-        setIsAuthenticated(false);
-      } else {
+        if (!response.ok) {
+          throw new Error(`Profile request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        setUserData(data.user);
         setIsAuthenticated(true);
-        setUserData(payload); // Ici, tu attribues les données utilisateur (assure-toi que les données du payload sont bien typées)
         setTokenExpired(false);
+      } catch (error) {
+        if (active) {
+          console.error("Erreur lors du chargement du profil :", error);
+          setIsAuthenticated(false);
+          setUserData(null);
+        }
+      } finally {
+        if (active) setLoading(false);
       }
+    };
 
-      setLoading(false);
+    void loadCurrentUser();
 
-    } catch (err) {
-      console.error("Erreur lors du décodage JWT :", err);
-      setTokenExpired(true);
-      localStorage.removeItem("token");
-      setIsAuthenticated(false);
-      setLoading(false);
-    }
+    return () => {
+      active = false;
+    };
   }, []);
 
   return { isAuthenticated, tokenExpired, userData, loading };

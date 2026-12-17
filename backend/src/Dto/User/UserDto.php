@@ -12,7 +12,7 @@ class UserDto
     public int $id;
 
     #[Groups(['user:read', 'user:write'])]
-    public string $firsname;
+    public string $firstname;
 
     #[Groups(['user:read', 'user:write'])]
     public string $lastname;
@@ -71,7 +71,7 @@ class UserDto
         ?array $invoicesTemplate,
     ) {
         $this->id = $id;
-        $this->firsname = $firstname;
+        $this->firstname = $firstname;
         $this->lastname = $lastname;
         $this->email = $email;
         // $this->password = $password;

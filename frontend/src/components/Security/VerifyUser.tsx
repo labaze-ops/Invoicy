@@ -13,7 +13,6 @@ const VerifyUser = () => {
     const [message, setMessage] = useState("Vérification en cours...");
     const [loading, setLoading] = useState(true);
     const [success, setSuccess] = useState(false);
-    console.log("Token à vérifier:", token);
 
 
     useEffect(() => {

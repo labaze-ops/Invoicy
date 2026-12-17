@@ -108,7 +108,8 @@ class AppFixtures extends Fixture
                     ->setEmail("client$k@example.com")
                     ->setPhone("060000000$k")
                     ->setCountry($countryCode)
-                    ->setTown($town);
+                    ->setTown($town)
+                    ->setUser($user);
 
                 $manager->persist($client);
 

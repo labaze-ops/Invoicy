@@ -24,6 +24,10 @@ security:
             provider: app_user_provider
             custom_authenticator: App\Security\Authenticator\LoginAuthenticator
 
+        password_reset:
+            pattern: ^/api/password-reset
+            stateless: true
+
         # Le reste des routes API protégées par JWT
         api:
             pattern: ^/api
@@ -35,27 +39,22 @@ security:
             lazy: true
             provider: app_user_provider
             jwt: ~
-            json_login:
-                check_path: /api/login_check # The name in routes.yaml is enough for mapping
-                username_path: email
-                password_path: password
-                success_handler: lexik_jwt_authentication.handler.authentication_success
-                failure_handler: lexik_jwt_authentication.handler.authentication_failure
 
     role_hierarchy:
-        ROLE_PUBLIC: [PUBLIC_ACCESS ]
-        ROLE_USER: [ROLE_USER]
-        ROLE_ADMIN: [ROLE_ADMIN]
+        ROLE_USER: []
+        ROLE_ADMIN: [ROLE_USER]
         ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH]
 
     access_control:
-        - { path: ^/api/login_check, roles: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: ^/api/register, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/api/login_check, roles: PUBLIC_ACCESS }
+        - { path: ^/api/register, roles: PUBLIC_ACCESS }
+        - { path: ^/api/password-reset, roles: PUBLIC_ACCESS }
         - { path: ^/api/profile, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api/logout, roles: IS_AUTHENTICATED_FULLY }
-        - { path: ^/api/verif, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/api/verif, roles: PUBLIC_ACCESS }
+        - { path: ^/api/resend, roles: PUBLIC_ACCESS }
         - { path: ^/api/invoices, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/api/geocode, roles: IS_AUTHENTICATED_FULLY  }
-        - { path: ^/api/invoices/\d+, roles: ROLE_USER }
-        - { path: ^/api/invoice-template/\d+, roles: ROLE_USER }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
 

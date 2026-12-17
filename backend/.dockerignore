@@ -1,0 +1,10 @@
+/.env.local
+.env.local.example
+/.env.local.php
+/.env.*.local
+/.git
+/var
+/vendor
+/tests
+/phpunit.xml
+/phpunit.xml.dist

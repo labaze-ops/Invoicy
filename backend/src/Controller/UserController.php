@@ -4,8 +4,8 @@ namespace App\Controller;
 
 use App\Dto\Client\ClientDto;
 use App\Dto\Invoice\InvoicesDto;
-use App\Dto\User\UserDto;
 use App\Entity\Invoices;
+use App\Entity\User;
 use App\Repository\InvoicesRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -29,62 +29,43 @@ final class UserController extends AbstractController
     #[Route('/me/invoices', name: 'me_invoices', methods: ['GET'])]
     public function getUserInvoices(): JsonResponse
     {
-        try {
-            $user = $this->security->getUser();
+        $user = $this->security->getUser();
 
-            if (!$user) {
-                return new JsonResponse(['error' => 'Non authentifié'], 401);
-            }
+        if (!$user instanceof User) {
+            return new JsonResponse(['error' => 'Non authentifié'], 401);
+        }
 
-            $invoices = $this->invoicesRepo->findInvoicesWithClientInfo($user);
+        $invoices = $this->invoicesRepo->findByUserWithClientInfo($user);
 
-            $dtos = array_map(function (Invoices $invoice) {
-                $client = $invoice->getClient();
-                $userEntity = $invoice->getUser();
+        $dtos = array_map(function (Invoices $invoice) {
+            $client = $invoice->getClient();
 
-                $clientDto = new ClientDto(
+            $clientDto = $client ? new ClientDto(
                     $client->getId(),
                     $client->getFirstName(),
                     $client->getLastName(),
                     $client->getCompanyName(),
                     $client->getEmail(),
                     $client->getPhone(),
-                    $client->getCountry(),
+                    $client->getCountry() ?? '',
                     $client->getTown()
-                );
+                ) : null;
 
-                $userDto = new UserDto(
-                    $userEntity->getId(),
-                    $userEntity->getFirstname(),
-                    $userEntity->getLastname(),
-                    $userEntity->getEmail(),
-                    $userEntity->getRoles(),
-                    $userEntity->getStatut(),
-                    $userEntity->getSiren(),
-                    $userEntity->getSiret(),
-                    $userEntity->getNumRcs(),
-                    $userEntity->getCapitalSocial(),
-                    $userEntity->getLogo(),
-                    $userEntity->getInvoices()->toArray() ?? [],
-                    $userEntity->getInvoiceTemplates()->toArray(),
-                );
+            return new InvoicesDto(
+                invoiceNumber: (string) $invoice->getInvoiceNumber(),
+                amountHt: (string) $invoice->getAmountHt(),
+                amountTtc: (string) $invoice->getAmountTtc(),
+                description: (string) $invoice->getDescription(),
+                user: null,
+                client: $clientDto,
+                statut: $invoice->getStatut(),
+                dueDate: $invoice->getDueDate()?->format('Y-m-d'),
+                id: $invoice->getId(),
+            );
+        }, $invoices);
 
-                return new InvoicesDto(
-                    invoiceNumber: (string) $invoice->getInvoiceNumber(),
-                    amountHt: (string) $invoice->getAmountHt(),
-                    amountTtc: (string) $invoice->getAmountTtc(),
-                    description: (string) $invoice->getDescription(),
-                    user: $userDto,
-                    client: $clientDto,
-                    statut: $invoice->getStatut()
-                );
-            }, $invoices);
+        $json = $this->serializer->serialize($dtos, 'json', ['groups' => 'invoices:read']);
 
-            $json = $this->serializer->serialize($dtos, 'json', ['groups' => 'invoices:read']);
-
-            return new JsonResponse($json, 200, [], true);
-        } catch (\Throwable $e) {
-            return new JsonResponse(['error' => $e->getMessage()], 500);
-        }
+        return new JsonResponse($json, 200, [], true);
     }
 }

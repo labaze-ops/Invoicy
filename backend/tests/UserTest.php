@@ -10,46 +10,22 @@ class UserTest extends KernelTestCase
 {
     private UserPasswordHasherInterface $passwordHasher;
 
-    // Pas besoin du constructeur, on récupère le service à partir du conteneur
     protected function setUp(): void
     {
         parent::setUp();
 
-        // Récupérer le service depuis le conteneur
         $this->passwordHasher = self::getContainer()->get(UserPasswordHasherInterface::class);
     }
 
-    public function testUserPasswordHashing()
+    public function testUserPasswordHashing(): void
     {
-        try {
-            // Créer un utilisateur avec un mot de passe en clair
-            $user = new User();
-            $user->setEmail('test@example.com');
-            $user->setPassword('password');
+        $user = new User();
+        $user->setEmail('test@example.com');
 
-            // Hashing du mot de passe
-            $hashedPassword = $this->passwordHasher->hashPassword($user, $user->getPassword());
+        $hashedPassword = $this->passwordHasher->hashPassword($user, 'password');
+        $user->setPassword($hashedPassword);
 
-            // Vérifier si le mot de passe a bien été hashé
-            self::assertNotSame('password', $hashedPassword);
-
-            // Vérifier si le mot de passe est bien stocké en base de données
-            // (ici, nous ne testons pas cette partie)
-
-            // Vérifier si le mot de passe est correctement authentifié
-            self::assertTrue($this->passwordHasher->isPasswordValid($user, 'password', $hashedPassword));
-        } catch (\Exception $e) {
-            echo $e->getMessage();
-        } finally {
-            restore_exception_handler();
-        }
-    }
-
-    public function tearDown(): void
-    {
-        parent::tearDown();
-
-        // Désactiver les gestionnaires d'exceptions si nécessaire
-        restore_exception_handler();
+        self::assertNotSame('password', $hashedPassword);
+        self::assertTrue($this->passwordHasher->isPasswordValid($user, 'password'));
     }
 }

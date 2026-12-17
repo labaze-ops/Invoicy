@@ -46,12 +46,12 @@ final class InvoicesVoter extends Voter
 
     private function canEdit(Invoices $invoice, User $user): bool
     {
-        return $this->hasAccess($user);
+        return $this->isAdmin($user) || $invoice->getUser() === $user;
     }
 
     private function canView(Invoices $invoice, User $user): bool
     {
-        return $this->hasAccess($user);
+        return $this->isAdmin($user) || $invoice->getUser() === $user;
     }
 
     private function canCreate(Invoices $invoice, User $user): bool
@@ -61,11 +61,16 @@ final class InvoicesVoter extends Voter
 
     private function canDelete(Invoices $invoice, User $user): bool
     {
-        return $this->hasAccess($user);
+        return $this->isAdmin($user) || $invoice->getUser() === $user;
     }
 
     private function hasAccess(User $user): bool
     {
-        return in_array('ROLE_USER', $user->getRoles()) || in_array('ROLE_ADMIN', $user->getRoles());
+        return in_array('ROLE_USER', $user->getRoles(), true) || $this->isAdmin($user);
+    }
+
+    private function isAdmin(User $user): bool
+    {
+        return in_array('ROLE_ADMIN', $user->getRoles(), true);
     }
 }

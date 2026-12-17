@@ -7,14 +7,14 @@ use Symfony\Component\HttpKernel\KernelInterface;
 
 class CityLocatorFactory
 {
+    private ?CityLocatorService $cityLocatorService = null;
+
     public function __construct(private KernelInterface $kernel)
     {
     }
 
     public function create(): CityLocatorService
     {
-        $citiesFile = $this->kernel->getProjectDir().'/src/Data/cities.json';
-
-        return new CityLocatorService($citiesFile);
+        return $this->cityLocatorService ??= new CityLocatorService($this->kernel->getProjectDir());
     }
 }

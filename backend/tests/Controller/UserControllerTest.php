@@ -2,15 +2,16 @@
 
 namespace App\Tests\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-final class UserControllerTest extends WebTestCase
+final class UserControllerTest extends KernelTestCase
 {
+    use KernelRequestTrait;
+
     public function testIndex(): void
     {
-        $client = static::createClient();
-        $client->request('GET', '/user');
+        $response = $this->requestWithoutAuthentication('GET', '/api/me/invoices');
 
-        self::assertResponseIsSuccessful();
+        self::assertSame(401, $response->getStatusCode());
     }
 }

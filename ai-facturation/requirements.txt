@@ -1,7 +1,2 @@
-mysql-connector-python
-python-dotenv
-jinja2
-smtplib
-email-validator
-pandas
-scikit-learn
+Jinja2>=3.1,<4
+mysql-connector-python>=8.4,<10

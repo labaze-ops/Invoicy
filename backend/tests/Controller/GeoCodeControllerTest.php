@@ -2,15 +2,19 @@
 
 namespace App\Tests\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-final class GeoCodeControllerTest extends WebTestCase
+final class GeoCodeControllerTest extends KernelTestCase
 {
+    use KernelRequestTrait;
+
     public function testIndex(): void
     {
-        $client = static::createClient();
-        $client->request('GET', '/geo/code');
+        $response = $this->requestWithoutAuthentication('POST', '/api/geocode', [
+            'city' => 'Paris',
+            'country' => 'France',
+        ]);
 
-        self::assertResponseIsSuccessful();
+        self::assertSame(401, $response->getStatusCode());
     }
 }

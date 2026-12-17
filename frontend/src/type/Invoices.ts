@@ -10,7 +10,8 @@ export type Invoices = {
     amountTtc: string;
     description: string;
     statut: string;
-    client: Clients;
+    dueDate?: string | null;
+    client: Clients | null;
     user: User;
     template: InvoiceTemplate;
 }

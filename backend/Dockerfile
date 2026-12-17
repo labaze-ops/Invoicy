@@ -6,7 +6,7 @@ WORKDIR /var/www/backend
 RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 
 # Installation des dépendances
-RUN apt-get update && apt-get install -qq -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     cron \
     wget \
     nano \
@@ -23,9 +23,9 @@ RUN apt-get update && apt-get install -qq -y --no-install-recommends \
     libxslt-dev \
     libcurl4-openssl-dev \
     libgd-dev \
-    libc-client-dev \
     libssl-dev \
-    libkrb5-dev
+    libkrb5-dev && \
+    rm -rf /var/lib/apt/lists/*
 
 # Installation des extensions PHP et activation des modules Apache
 RUN docker-php-ext-install curl pdo pdo_mysql mysqli gd opcache intl zip calendar dom mbstring gd xsl && a2enmod rewrite
@@ -36,36 +36,29 @@ RUN echo "en_US.UTF-8 UTF-8" > /etc/locale.gen && \
     locale-gen
 
 # Installation de Composer
-RUN curl -sSk https://getcomposer.org/installer | php -- --disable-tls && \
-    mv composer.phar /usr/local/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 # Installation de Symfony CLI
-RUN wget https://get.symfony.com/cli/installer -O - | bash && \
-    mv /root/.symfony*/bin/symfony /usr/local/bin/symfony
+COPY --from=ghcr.io/symfony-cli/symfony-cli:latest /usr/local/bin/symfony /usr/local/bin/symfony
 
 # Configuration et installation des extensions supplémentaires
-RUN docker-php-ext-configure intl && \
-    docker-php-ext-install pdo pdo_mysql mysqli gd opcache intl zip calendar dom mbstring gd xsl && \
-    a2enmod rewrite && \
-    docker-php-ext-configure imap --with-kerberos --with-imap-ssl && \
-    docker-php-ext-install imap && \
+RUN a2enmod rewrite && \
     pecl install apcu && docker-php-ext-enable apcu
 
 # Utilisation de l'installateur mlocati pour des extensions supplémentaires
 ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
 RUN chmod +x /usr/local/bin/install-php-extensions && \
     sync && \
-    install-php-extensions amqp
+    install-php-extensions amqp imap
 
 # Installation et activation de Xdebug
 RUN pecl install xdebug && docker-php-ext-enable xdebug
-RUN echo 'memory_limit = 10G' > /usr/local/etc/php/conf.d/php.ini
+RUN echo 'memory_limit = 512M' > /usr/local/etc/php/conf.d/php.ini
 
 # Configuration apache
 COPY /config/vhost.conf /etc/apache2/sites-available/000-default.conf
 # Configuration de Xdebug
-COPY ./config/xdebug.ini /etc/php/8.2/apache2/conf.d/30-xdebug.ini
-COPY ./config/xdebug.ini /etc/php/8.2/cli/conf.d/30-xdebug.ini
+COPY ./config/xdebug.ini /usr/local/etc/php/conf.d/30-xdebug.ini
 
 # Copie du code source et du script run.sh
 COPY . /var/www/backend

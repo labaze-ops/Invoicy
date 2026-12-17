@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Invoices;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -17,16 +18,16 @@ class InvoicesRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère les factures d'un utilisateur avec les informations du client (ville, pays, etc.).
+     * @return Invoices[]
      */
-    public function findInvoicesWithClientInfo($user)
+    public function findByUserWithClientInfo(User $user): array
     {
-        $qb = $this->createQueryBuilder('i')
+        return $this->createQueryBuilder('i')
             ->leftJoin('i.client', 'c')
             ->addSelect('c')
             ->where('i.user = :user')
-            ->setParameter('user', $user);
-
-        return $qb->getQuery()->getResult();
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
     }
 }

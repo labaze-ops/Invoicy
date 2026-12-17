@@ -1,3 +1,4 @@
 services:
-      Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface: 'auto'
-      public: true
+    Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface:
+        alias: security.user_password_hasher
+        public: true

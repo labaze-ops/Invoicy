@@ -48,8 +48,15 @@ export default function InvoicesEditModal({ open, onClose, invoices, onSave }: P
       <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 1 }}>
         <TextField
           label="Nom du client"
-          value={formData?.client.lastName}
-          onChange={(e) => handleChange("client", e.target.value)}
+          value={formData.client?.lastName ?? ""}
+          onChange={(event) => {
+            if (formData.client) {
+              setFormData({
+                ...formData,
+                client: { ...formData.client, lastName: event.target.value },
+              });
+            }
+          }}
           fullWidth
           InputLabelProps={{ sx: { color: "text.secondary" } }}  // Label en text.secondary
           InputProps={{ sx: { color: "text.secondary" } }}  // Texte du champ en text.secondary

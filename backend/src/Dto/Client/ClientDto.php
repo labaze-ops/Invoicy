@@ -10,10 +10,10 @@ class ClientDto
     public int $id;
 
     #[Groups(['client:read', 'client:write', 'invoices:read'])]
-    public string $firstname;
+    public string $firstName;
 
     #[Groups(['client:read', 'client:write', 'invoices:read'])]
-    public string $lastname;
+    public string $lastName;
 
     #[Groups(['client:read', 'client:write', 'invoices:read'])]
     public string $companyName;
@@ -32,8 +32,8 @@ class ClientDto
 
     public function __construct(
         int $id,
-        string $firstname,
-        string $lastname,
+        string $firstName,
+        string $lastName,
         string $companyName,
         string $email,
         string $phone,
@@ -41,8 +41,8 @@ class ClientDto
         string $town,
     ) {
         $this->id = $id;
-        $this->firstname = $firstname;
-        $this->lastname = $lastname;
+        $this->firstName = $firstName;
+        $this->lastName = $lastName;
         $this->companyName = $companyName;
         $this->email = $email;
         $this->phone = $phone;

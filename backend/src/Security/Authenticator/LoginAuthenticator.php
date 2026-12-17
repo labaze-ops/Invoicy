@@ -13,10 +13,13 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
+use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Credentials\PasswordCredentials;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
+use Symfony\Component\HttpKernel\KernelInterface;
 
 class LoginAuthenticator extends AbstractAuthenticator
 {
@@ -24,6 +27,7 @@ class LoginAuthenticator extends AbstractAuthenticator
         private EntityManagerInterface $em,
         private UserPasswordHasherInterface $passwordHasher,
         private JWTTokenManagerInterface $jwtManager,
+        private KernelInterface $kernel,
     ) {
     }
 
@@ -35,9 +39,8 @@ class LoginAuthenticator extends AbstractAuthenticator
     public function authenticate(Request $request): Passport
     {
         $data = json_decode($request->getContent(), true);
-        // error_log('AUTH LOGIN REQUEST: ' . json_encode($data));
-        $email = $data['email'] ?? '';
-        $password = $data['password'] ?? '';
+        $email = is_array($data) && is_string($data['email'] ?? null) ? $data['email'] : '';
+        $password = is_array($data) && is_string($data['password'] ?? null) ? $data['password'] : '';
 
         if (!$email || !$password) {
             throw new BadCredentialsException('Email ou mot de passe manquant.');
@@ -45,7 +48,16 @@ class LoginAuthenticator extends AbstractAuthenticator
 
         return new Passport(
             new UserBadge($email, function ($userIdentifier) {
-                return $this->em->getRepository(User::class)->findOneBy(['email' => $userIdentifier]);
+                $user = $this->em->getRepository(User::class)->findOneBy(['email' => $userIdentifier]);
+                if (!$user instanceof User) {
+                    throw new UserNotFoundException('User not found.');
+                }
+
+                if (!$user->isVerified()) {
+                    throw new CustomUserMessageAuthenticationException('Email ou mot de passe incorrect.');
+                }
+
+                return $user;
             }),
             new PasswordCredentials($password)
         );
@@ -57,7 +69,6 @@ class LoginAuthenticator extends AbstractAuthenticator
         $jwt = $this->jwtManager->create($user);
 
         $response = new JsonResponse([
-            'token' => $jwt,
             'user' => [
                 'email' => $user->getUserIdentifier(),
                 'roles' => $user->getRoles(),
@@ -66,14 +77,12 @@ class LoginAuthenticator extends AbstractAuthenticator
 
         $cookie = Cookie::create('BEARER')
         ->withValue($jwt)
-        ->withSecure('prod' === $_ENV['APP_ENV'])
+        ->withSecure('prod' === $this->kernel->getEnvironment())
         ->withHttpOnly(true)
         ->withPath('/')
         ->withSameSite('Lax');
 
         $response->headers->setCookie($cookie);
-
-        $this->addCorsHeaders($response, $request);
 
         return $response;
     }
@@ -84,17 +93,6 @@ class LoginAuthenticator extends AbstractAuthenticator
             'error' => 'Email ou mot de passe incorrect.',
         ], Response::HTTP_UNAUTHORIZED);
 
-        $this->addCorsHeaders($response, $request);
-
         return $response;
-    }
-
-    private function addCorsHeaders(Response $response, Request $request): void
-    {
-        $origin = $request->headers->get('Origin');
-        if ($origin) {
-            $response->headers->set('Access-Control-Allow-Origin', $origin);
-            $response->headers->set('Access-Control-Allow-Credentials', 'true');
-        }
     }
 }

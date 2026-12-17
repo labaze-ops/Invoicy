@@ -1,7 +1,9 @@
 Bonjour {{ name }},
 
-Nous espérons que vous allez bien. Nous avons constaté que votre facture échue le {{ due_date }} n'est pas réglée.
-Pourriez‑vous la payer dès que possible ?
+Notre suivi indique que la facture {{ invoice_number }}, arrivée à échéance le {{ due_date }}, est toujours en attente.
+Pourriez-vous nous confirmer le règlement ou nous indiquer si vous avez besoin d'informations complémentaires ?
 
-Merci !
-Équipe facturation
+Si vous avez déjà effectué le paiement, vous pouvez ignorer ce message.
+
+Merci,
+L'équipe Invoicy

@@ -18,8 +18,9 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Invoicy",
-  description: "Invoicy simplifies invoice creation for customers",
+  title: "Invoicy | Facturation en ligne",
+  description:
+    "Créez vos factures, retrouvez vos clients et suivez vos paiements dans un espace simple, adapté à votre activité.",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

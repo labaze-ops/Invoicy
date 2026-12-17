@@ -13,9 +13,11 @@ import {
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { Invoices } from "@/type/Invoices";
 
-const getLatLngForClient = async (country: string, city: string) => {
+const getLatLngForClient = async (
+  country: string,
+  city: string
+): Promise<[number, number] | null> => {
   if (!country || !city) {
-    console.warn("Pays ou ville non définis", { country, city });
     return null;
   }
 
@@ -33,25 +35,25 @@ const getLatLngForClient = async (country: string, city: string) => {
     });
 
     if (!res.ok) {
-      console.error("Erreur HTTP:", res.status);
+      console.error("Geocoding request failed with status", res.status);
       return null;
     }
 
     const data = await res.json();
     if (data.error) {
-      console.warn("Erreur API:", data.error);
+      console.warn("Geocoding service returned an error");
       return null;
     }
 
-    if (Array.isArray(data.latLng) && data.latLng.length === 2) {
-      return [data.latLng[0], data.latLng[1]] as [number, number];
+    if (typeof data.lat === "number" && typeof data.lng === "number") {
+      return [data.lat, data.lng];
     }
 
-    console.warn("Format inattendu de réponse", data);
+    console.warn("Geocoding service returned an unexpected response");
     return null;
 
   } catch (error) {
-    console.error("Erreur de géolocalisation", error);
+    console.error("Geocoding request failed", error);
     return null;
   }
 };
@@ -76,45 +78,53 @@ export default function ChartCard({ invoices }: { invoices: Invoices[] }) {
   };
 
   const uniqueCountries = Array.from(
-    new Set(invoices.map((inv) => inv.client.country).filter(Boolean))
+    new Set(
+      invoices
+        .map((invoice) => invoice.client?.country)
+        .filter((country): country is string => Boolean(country)),
+    ),
   );
 
   useEffect(() => {
+    let active = true;
+
     const generateMapData = async () => {
-      const grouped: Record<string, { count: number; latLng: [number, number] }> = {};
-
-      await Promise.all(invoices.map(async (invoice) => {
-        const country = invoice.client.country;
-        const town = invoice.client.town;
-
-        if (!country || !town) {
-          console.warn("Données manquantes pour un client", invoice);
-          return;
-        }
+      const locations = new Map<string, { country: string; town: string; count: number }>();
+      for (const invoice of invoices) {
+        if (!invoice.client) continue;
+        const { country, town } = invoice.client;
+        if (!country || !town) continue;
 
         const key = `${country}-${town}`;
-
-        if (!grouped[key]) {
-          const coords = await getLatLngForClient(country, town);
-          if (!coords) return;
-          grouped[key] = { count: 1, latLng: coords };
+        const location = locations.get(key);
+        if (location) {
+          location.count += 1;
         } else {
-          grouped[key].count += 1;
+          locations.set(key, { country, town, count: 1 });
         }
-      }));
+      }
 
-      const result = Object.entries(grouped).map(([key, value]) => ({
-        country: key,
-        customers: value.count,
-        latLng: value.latLng,
-      }));
+      const result = (await Promise.all(
+        Array.from(locations.entries()).map(async ([key, location]) => {
+          const latLng = await getLatLngForClient(location.country, location.town);
+          return latLng
+            ? { country: key, customers: location.count, latLng }
+            : null;
+        })
+      )).filter((location): location is NonNullable<typeof location> => null !== location);
 
-      setMapData(result);
+      if (active) setMapData(result);
     };
 
     if (invoices.length > 0) {
       generateMapData();
+    } else {
+      setMapData([]);
     }
+
+    return () => {
+      active = false;
+    };
   }, [invoices]);
 
   const customers = mapData.filter((item) => {

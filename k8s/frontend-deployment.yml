@@ -11,12 +11,12 @@ spec:
     metadata:
       labels:
         app: frontend
-  spec:
-    containers:
-      - name: frontend
-        image: ton-registry/frontend:latest # tu dois build et push cette image
-        ports:
-          - containerPort: 3000
+    spec:
+      containers:
+        - name: frontend
+          image: ton-registry/frontend:latest
+          ports:
+            - containerPort: 3000
 ---
 apiVersion: v1
 kind: Service

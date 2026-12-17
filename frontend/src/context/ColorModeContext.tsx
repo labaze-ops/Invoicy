@@ -21,14 +21,12 @@ export const useColorMode = () => useContext(ColorModeContext);
 
 export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
   const [mode, setMode] = useState<PaletteMode>("light");
-  const [hydrated, setHydrated] = useState(false); 
 
   useEffect(() => {
-    const savedMode = localStorage.getItem("theme") as PaletteMode;
-    if (savedMode) {
+    const savedMode = localStorage.getItem("theme");
+    if (savedMode === "light" || savedMode === "dark") {
       setMode(savedMode);
     }
-    setHydrated(true);
   }, []);
 
   const toggleColorMode = () => {
@@ -38,8 +36,6 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
       return newMode;
     });
   };
-
-  if (!hydrated) return null; 
 
   return (
     <ColorModeContext.Provider value={{ mode, toggleColorMode }}>

@@ -42,6 +42,10 @@ class Clients
     #[ORM\Column(length: 255)]
     private ?string $town = null;
 
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
+    private ?User $user = null;
+
     public function __construct()
     {
         $this->invoices = new ArrayCollection();
@@ -162,6 +166,18 @@ class Clients
     public function setTown(string $town): static
     {
         $this->town = $town;
+
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
 
         return $this;
     }

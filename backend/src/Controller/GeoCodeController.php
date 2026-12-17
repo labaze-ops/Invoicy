@@ -24,7 +24,7 @@ class GeoCodeController extends AbstractController
         if (!is_array($data)) {
             return $this->json(['error' => 'Invalid JSON'], 400);
         }
-        $city = $data['town'] ?? null; // Le nom de la ville
+        $city = $data['town'] ?? $data['city'] ?? null; // Le nom de la ville
         $country = $data['country'] ?? null; // Le pays du client
 
         // Vérifier que la ville et le pays sont fournis

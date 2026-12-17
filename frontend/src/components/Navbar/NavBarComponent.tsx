@@ -1,389 +1,193 @@
 "use client";
-import { useState, useEffect } from "react";
+
+import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
+import CloseRounded from "@mui/icons-material/CloseRounded";
+import MenuRounded from "@mui/icons-material/MenuRounded";
+import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import {
+  AppBar,
   Box,
+  Button,
   Container,
-  Stack,
-  Typography,
   Drawer,
   IconButton,
-  List,
-  ListItem,
-  Paper,
-  Popover,
-  Button,
-  AppBar,
+  Stack,
+  Toolbar,
+  Typography,
 } from "@mui/material";
-import Grid from "@mui/material/Grid2";
-import MenuIcon from "@mui/icons-material/Menu";
 import Link from "next/link";
-import { keyframes } from "@mui/system";
-import LogoNav from "../Logo/LogoNav";
-import ToggleColorMode from "../Toggle/ToggleColorMode";
+import { useState } from "react";
 import { useColorMode } from "../../context/ColorModeContext";
-// humber menu props typescript interface
-interface THamburgerMenuProps {
-  open: boolean;
-  handleDrawerOpen: () => void;
-}
+import ToggleColorMode from "../Toggle/ToggleColorMode";
 
-const bubbleEffect = keyframes`
-  0% {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1.2);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-  }
-`;
+const navigation = [
+  { label: "Fonctionnalités", href: "/#fonctionnalites" },
+  { label: "Notre approche", href: "/#pour-qui" },
+  { label: "FAQ", href: "/faq" },
+];
 
-const NavbarComponent = () => {
-  // modal state
-  const [open, setOpen] = useState<boolean>(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const openMegaMenu = Boolean(anchorEl);
-  const [isScrolled, setIsScrolled] = useState<boolean>(false);
+export default function NavBarComponent() {
+  const [menuOpen, setMenuOpen] = useState(false);
   const { mode, toggleColorMode } = useColorMode();
+  const dark = mode === "dark";
+  const textColor = dark ? "#f5f7ff" : "#1d2940";
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) { // Si on défile de plus de 50px
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // drawer open function
-  const handleDrawerOpen = () => {
-    setOpen(true);
-  };
-  // drawer close function
-  const handleDrawerClose = () => {
-    setOpen(false);
-  };
-
-  // handle menu for Facturation mega dropdown
-  const handleMegaMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-  const handleMegaMenuClose = () => {
-    setAnchorEl(null);
-  };
-
-  const menuItems = (
-    <>
-   
-      {/* Mega Menu for Facturation */}
-      <Button
-        aria-controls={openMegaMenu ? "facturation-mega-menu" : undefined}
-        aria-haspopup="true"
-        aria-expanded={openMegaMenu ? "true" : undefined}
-        onClick={handleMegaMenuClick}
-        color="inherit"
-        sx={{
-          fontWeight: '600',
-          position: "relative",
-          overflow: "hidden",
-          "&:hover": {
-            color: "#03fca5",
-            transition: "ease-in-out 0.4s",
-          },
-          "&:before": {
-            content: '""',
-            position: "absolute",
-            inset: "calc(100% - 3px) 0 0 0",
-            background: "#03fca5",
-            transform: "scaleX(0)",
-            transformOrigin: "left",
-            transition: "transform 0.3s",
-          },
-          "&:hover:before": {
-            transform: "scaleX(1)",
-          },
-        }}
-      >
-        Facturation
-      </Button>
-      <Popover
-        id="facturation-mega-menu"
-        anchorEl={anchorEl}
-        open={openMegaMenu}
-        onClose={handleMegaMenuClose}
-        anchorOrigin={{
-          vertical: "bottom",
-          horizontal: "left",
-        }}
-        transformOrigin={{
-          vertical: "top",
-          horizontal: "left",
-        }}
-        PaperProps={{
-          sx: {
-            width: "600px",
-            padding: 2,
-          },
-        }}
-      >
-        <Grid container spacing={2}>
-          {/* Section 1 */}
-          <Grid size={6}>
-            <Typography fontWeight={600} variant="h6" gutterBottom>
-              Services
-            </Typography>
-            <Stack spacing={1}>
-              <Link href="/facturation/invoices">
-                <Typography>Manage Invoices</Typography>
-              </Link>
-              <Link href="/facturation/quotes">
-                <Typography>Quotes</Typography>
-              </Link>
-              <Link href="/facturation/payments">
-                <Typography>Payments</Typography>
-              </Link>
-            </Stack>
-          </Grid>
-
-          {/* Section 2 */}
-          <Grid size={6}>
-            <Typography fontWeight={600} variant="h6" gutterBottom>
-              Resources
-            </Typography>
-            <Stack spacing={1}>
-              <Link href="/facturation/help">
-                <Typography>Help Center</Typography>
-              </Link>
-              <Link href="/facturation/documentation">
-                <Typography>Documentation</Typography>
-              </Link>
-              <Link href="/facturation/contact-support">
-                <Typography>Contact Support</Typography>
-              </Link>
-            </Stack>
-          </Grid>
-        </Grid>
-      </Popover>
-
-      <Typography
-        component={Link}
-        href="/about"
-        fontWeight={600}
-        color="inherit"
-        sx={{
-          position: "relative",
-          overflow: "hidden",
-          "&:hover": {
-            color: "#03fca5",
-            transition: "ease-in-out 0.4s",
-          },
-          "&:before": {
-            content: '""',
-            position: "absolute",
-            inset: "calc(100% - 3px) 0 0 0",
-            background: "#03fca5",
-            transform: "scaleX(0)",
-            transformOrigin: "left",
-            transition: "transform 0.3s",
-          },
-          "&:hover:before": {
-            transform: "scaleX(1)",
-          },
-        }}
-      >
-        A propos
-      </Typography>
-
-      <Typography
-        component={Link}
-        href="/faq"
-        fontWeight={600}
-        color="inherit"
-        sx={{
-          position: "relative",
-          overflow: "hidden",
-          "&:hover": {
-            color: "#03fca5",
-            transition: "ease-in-out 0.4s",
-          },
-          "&:before": {
-            content: '""',
-            position: "absolute",
-            inset: "calc(100% - 3px) 0 0 0",
-            background: "#03fca5",
-            transform: "scaleX(0)",
-            transformOrigin: "left",
-            transition: "transform 0.3s",
-          },
-          "&:hover:before": {
-            transform: "scaleX(1)",
-          },
-        }}
-      >
-        FAQ
-      </Typography>
-
-      <Typography
-        component={Link}
-        href="/connexion"
-        fontWeight={600}
-        color="inherit"
-        sx={{
-          position: "relative",
-          overflow: "hidden",
-          "&:hover": {
-            color: "#03fca5",
-            transition: "ease-in-out 0.4s",
-          },
-          "&:before": {
-            content: '""',
-            position: "absolute",
-            inset: "calc(100% - 3px) 0 0 0",
-            background: "#03fca5",
-            transform: "scaleX(0)",
-            transformOrigin: "left",
-            transition: "transform 0.3s",
-          },
-          "&:hover:before": {
-            transform: "scaleX(1)",
-          },
-        }}
-      >
-        Connexion
-      </Typography>
-      <ToggleColorMode mode={mode} toggleColorMode={toggleColorMode} />
-    </>
-  );
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <>
-      <Stack>
-        {/* navbar start */}
-        <AppBar sx={{background: 'transparent', width: '100%',boxShadow: 'none'}}>
-        <Box
-          sx={{
-            display: "flex",
-            position: "sticky",
-            overflow: 'hidden',
-            top: 0,
-            zIndex: 5,
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "20px 0px",
-            "& a": {
-              textDecoration: "none",
-            },
-          }}
-        >
-          <Container>
+      <AppBar
+        position="sticky"
+        elevation={0}
+        sx={{
+          color: textColor,
+          backgroundColor: dark ? "rgba(12,20,36,.9)" : "rgba(255,255,255,.9)",
+          borderBottom: `1px solid ${dark ? "rgba(255,255,255,.08)" : "rgba(28,43,71,.07)"}`,
+          backdropFilter: "blur(16px)",
+        }}
+      >
+        <Container maxWidth="lg">
+          <Toolbar disableGutters sx={{ minHeight: { xs: 68, md: 78 } }}>
+            <Box
+              component={Link}
+              href="/"
+              aria-label="Invoicy, accueil"
+              sx={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 1.2,
+                mr: "auto",
+                color: "inherit",
+                textDecoration: "none",
+              }}
+            >
+              <Box
+                sx={{
+                  display: "grid",
+                  placeItems: "center",
+                  width: 40,
+                  height: 40,
+                  borderRadius: 2.5,
+                  color: "#fff",
+                  background: "linear-gradient(135deg, #6674f3, #4553d2)",
+                }}
+              >
+                <ReceiptLongRounded />
+              </Box>
+              <Typography sx={{ fontWeight: 850, fontSize: "1.25rem", letterSpacing: "-.04em" }}>
+                Invoicy
+              </Typography>
+            </Box>
 
             <Stack
+              component="nav"
+              aria-label="Navigation principale"
               direction="row"
-              justifyContent="space-between"
               alignItems="center"
-              sx={{
-                padding: "10px 10px",
-                border: 'thick double white',
-                width: '100%',
-                overflow: 'hidden',
-                background: 'transparent',
-                backdropFilter: isScrolled ? 'blur(8px)' : 'none',
-                transition: 'background 0.3s ease, backdrop-filter 0.3s ease',
-                borderRadius: '.9rem',
-              }}
-              >
-              {/* logo */}
-              <Box component={Link} href="/" color="white">
-                <Typography fontWeight={600} variant="h5">
-                &nbsp;&nbsp;<Box component="span"><LogoNav/></Box>
-                </Typography>
-              </Box>
-
-              {/* menu items start */}
-              <Stack
-                direction="row"
-                gap={4}
-                alignItems="center"
-                sx={{
-                  "& a:hover": {
-                    color: "#03fca5",
-                    transition: "ease-in-out 0.4s",
-                  },
-                  display: {
-                    xs: "none",
-                    sm: "none",
-                    md: "none",
-                    lg: "flex",
-                    xl: "flex",
-                  },
-                }}
-                >
-                {/* menu items rendered here */}
-                {menuItems}
-              </Stack>
-            
-              {/* Hamburger Menu */}
-              <Paper>
-                <HamburgerMenu open={open} handleDrawerOpen={handleDrawerOpen} />
-              </Paper>
-            </Stack>
-          </Container>
-        </Box>
-      </AppBar>
-    
-        {/* Drawer for Hamburger Menu */}
-        <Paper>
-          <Drawer anchor="right" open={open} onClose={handleDrawerClose}>
-            <List>
-              <ListItem sx={{ width: 300 }}>
-                <Stack
-                  direction="column"
-                  gap={2}
+              spacing={3}
+              sx={{ display: { xs: "none", md: "flex" } }}
+            >
+              {navigation.map(({ label, href }) => (
+                <Button
+                  key={href}
+                  component={Link}
+                  href={href}
                   sx={{
-                    color: 'black',
-                    "& a:hover": {
-                      color: "#11855c",
-                      transition: "ease-in-out 0.6s",
-                    },
-                    animation: `${bubbleEffect} 0.5s ease-in-out`,
+                    color: textColor,
+                    textTransform: "none",
+                    fontWeight: 650,
+                    "&:hover": { color: "#5967e8", backgroundColor: "transparent" },
                   }}
                 >
-                  {menuItems}
-                </Stack>
-              </ListItem>
-            </List>
-          </Drawer>
-        </Paper>
-      </Stack>
-      {/* <ToggleColorMode mode={mode} toggleColorMode={toggleColorMode} /> */}
+                  {label}
+                </Button>
+              ))}
+              <ToggleColorMode mode={mode} toggleColorMode={toggleColorMode} />
+              <Button
+                component={Link}
+                href="/connexion"
+                variant="contained"
+                endIcon={<ArrowForwardRounded />}
+                sx={{
+                  px: 2.2,
+                  py: 1.15,
+                  borderRadius: 2.5,
+                  textTransform: "none",
+                  fontWeight: 750,
+                  background: "linear-gradient(100deg, #5967e8, #4655d3)",
+                  boxShadow: "none",
+                  "&:hover": { background: "linear-gradient(100deg, #4d5bd8, #3e4cc5)" },
+                }}
+              >
+                Se connecter
+              </Button>
+            </Stack>
+
+            <Stack direction="row" alignItems="center" spacing={0.5} sx={{ display: { xs: "flex", md: "none" } }}>
+              <ToggleColorMode mode={mode} toggleColorMode={toggleColorMode} />
+              <IconButton
+                aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((open) => !open)}
+                sx={{ color: textColor }}
+              >
+                {menuOpen ? <CloseRounded /> : <MenuRounded />}
+              </IconButton>
+            </Stack>
+          </Toolbar>
+        </Container>
+      </AppBar>
+
+      <Drawer
+        anchor="right"
+        open={menuOpen}
+        onClose={closeMenu}
+        PaperProps={{
+          sx: {
+            width: "min(86vw, 340px)",
+            p: 3,
+            color: textColor,
+            backgroundColor: dark ? "#101a2d" : "#fff",
+          },
+        }}
+      >
+        <Stack component="nav" aria-label="Navigation mobile" spacing={1.5} sx={{ pt: 2 }}>
+          {navigation.map(({ label, href }) => (
+            <Button
+              key={href}
+              component={Link}
+              href={href}
+              onClick={closeMenu}
+              sx={{
+                justifyContent: "flex-start",
+                py: 1.3,
+                color: textColor,
+                textTransform: "none",
+                fontWeight: 700,
+              }}
+            >
+              {label}
+            </Button>
+          ))}
+          <Button
+            component={Link}
+            href="/connexion"
+            onClick={closeMenu}
+            variant="contained"
+            endIcon={<ArrowForwardRounded />}
+            sx={{
+              mt: 1,
+              py: 1.3,
+              borderRadius: 2.5,
+              textTransform: "none",
+              fontWeight: 750,
+              background: "linear-gradient(100deg, #5967e8, #4655d3)",
+            }}
+          >
+            Se connecter
+          </Button>
+        </Stack>
+      </Drawer>
     </>
   );
-};
-
-// Hamburger Menu component
-const HamburgerMenu = ({ handleDrawerOpen }: THamburgerMenuProps) => {
-  return (
-    <IconButton
-    sx={{
-      backgroundColor: (theme) => theme.palette.primary.main,
-      borderRadius: 1,
-      display: { md: "block", lg: "none" },
-      '&:hover': {
-        backgroundColor: (theme) => theme.palette.primary.main,
-      }
-    }}
-      onClick={handleDrawerOpen}
-    >
-      <MenuIcon />
-    </IconButton>
-  );
-};
-
-export default NavbarComponent;
+}

@@ -1,222 +1,100 @@
-import * as React from 'react';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Container from '@mui/material/Container';
-import IconButton from '@mui/material/IconButton';
-import InputLabel from '@mui/material/InputLabel';
-import Link from '@mui/material/Link';
-import Stack from '@mui/material/Stack';
-import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
-import FacebookIcon from '@mui/icons-material/GitHub';
-import LinkedInIcon from '@mui/icons-material/LinkedIn';
-import TwitterIcon from '@mui/icons-material/X';
-
-
-function Copyright() {
-  return (
-    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 1 }}>
-      {'Copyright © '}
-      <Link color="text.secondary" href="https://mui.com/">
-        Sitemark
-      </Link>
-      &nbsp;
-      {new Date().getFullYear()}
-    </Typography>
-  );
-}
+import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
+import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
+import { Box, Button, Container, Stack, Typography } from "@mui/material";
+import Link from "next/link";
 
 export default function FooterComponent() {
   return (
-    <Container
+    <Box
+      component="footer"
       sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: { xs: 4, sm: 8 },
-        py: { xs: 8, sm: 10 },
-        textAlign: { sm: 'center', md: 'left' },
+        py: { xs: 5, md: 6 },
+        color: "#e8edf8",
+        backgroundColor: "#101a2d",
       }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
-          width: '100%',
-          justifyContent: 'space-between',
-        }}
-      >
+      <Container maxWidth="lg">
         <Box
           sx={{
-            display: 'flex',
-            flexDirection: 'column',
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "1.5fr 1fr" },
             gap: 4,
-            minWidth: { xs: '100%', sm: '60%' },
+            alignItems: "start",
           }}
         >
-          <Box sx={{ width: { xs: '100%', sm: '60%' } }}>
-            <Typography variant="h6" gutterBottom>
-                About Us
-            </Typography>
-            <Typography variant="body2" gutterBottom sx={{ fontWeight: 600, mt: 2 }}>
-              Join the newsletter
-            </Typography>
-            <Typography variant="body2" sx={{ color: 'text.white', mb: 2 }}>
-              Subscribe for weekly updates. No spams ever!
-            </Typography>
-            <InputLabel htmlFor="email-newsletter">Email</InputLabel>
-            <Stack direction="row" spacing={1} useFlexGap>
-              <TextField
-                id="email-newsletter"
-                hiddenLabel
-                size="small"
-                variant="outlined"
-                fullWidth
-                aria-label="Enter your email address"
-                placeholder="Your email address"
-                slotProps={{
-                  htmlInput: {
-                    autoComplete: 'off',
-                    'aria-label': 'Enter your email address',
-                  },
+          <Box>
+            <Stack direction="row" spacing={1.2} alignItems="center">
+              <Box
+                sx={{
+                  display: "grid",
+                  placeItems: "center",
+                  width: 38,
+                  height: 38,
+                  borderRadius: 2.3,
+                  color: "#fff",
+                  background: "linear-gradient(135deg, #6674f3, #4553d2)",
                 }}
-                sx={{ width: '250px', color: 'white' }}
-              />
-              <Button
-                variant="contained"
-                color="primary"
-                size="small"
-                sx={{ flexShrink: 0 }}
               >
-                Subscribe
-              </Button>
+                <ReceiptLongRounded fontSize="small" />
+              </Box>
+              <Typography variant="h6" fontWeight={800} letterSpacing="-.03em">
+                Invoicy
+              </Typography>
             </Stack>
+            <Typography sx={{ mt: 2, maxWidth: 430, color: "#aebbd0", lineHeight: 1.8 }}>
+              La facturation et le suivi de vos factures, réunis dans un espace
+              pensé pour votre activité.
+            </Typography>
           </Box>
+
+          <Stack spacing={1.4} alignItems={{ xs: "flex-start", sm: "flex-end" }}>
+            <Typography variant="subtitle2" fontWeight={750}>
+              Pour aller plus loin
+            </Typography>
+            <Box
+              component={Link}
+              href="/#fonctionnalites"
+              sx={{ color: "#c5cee0", textDecoration: "none", "&:hover": { color: "#fff" } }}
+            >
+              Fonctionnalités
+            </Box>
+            <Box
+              component={Link}
+              href="/faq"
+              sx={{ color: "#c5cee0", textDecoration: "none", "&:hover": { color: "#fff" } }}
+            >
+              Foire aux questions
+            </Box>
+            <Button
+              component={Link}
+              href="/connexion"
+              variant="text"
+              endIcon={<ArrowForwardRounded />}
+              sx={{
+                px: 0,
+                color: "#c5cee0",
+                textTransform: "none",
+                fontWeight: 700,
+                "&:hover": { color: "#fff", backgroundColor: "transparent" },
+              }}
+            >
+              Accéder à Invoicy
+            </Button>
+          </Stack>
         </Box>
+
         <Box
           sx={{
-            display: { xs: 'none', sm: 'flex' },
-            flexDirection: 'column',
-            gap: 1,
+            mt: 5,
+            pt: 2.5,
+            borderTop: "1px solid rgba(255,255,255,.12)",
           }}
         >
-          <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
-            Product
+          <Typography variant="body2" sx={{ color: "#98a7be" }}>
+            © {new Date().getFullYear()} Invoicy
           </Typography>
-          <Link color="text.secondary" variant="body2" href="#">
-            Features
-          </Link>
-          <Link color="text.secondary" variant="body2" href="#">
-            Testimonials
-          </Link>
-          <Link color="text.secondary" variant="body2" href="#">
-            Highlights
-          </Link>
-          <Link color="text.secondary" variant="body2" href="#">
-            Pricing
-          </Link>
-          <Link color="text.secondary" variant="body2" href="#">
-            FAQs
-          </Link>
         </Box>
-        <Box
-          sx={{
-            display: { xs: 'none', sm: 'flex' },
-            flexDirection: 'column',
-            gap: 1,
-          }}
-        >
-          <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
-            Company
-          </Typography>
-          <Link color="text.secondary" variant="body2" href="#">
-            About us
-          </Link>
-          <Link color="text.secondary" variant="body2" href="#">
-            Careers
-          </Link>
-          <Link color="text.secondary" variant="body2" href="#">
-            Press
-          </Link>
-        </Box>
-        <Box
-          sx={{
-            display: { xs: 'none', sm: 'flex' },
-            flexDirection: 'column',
-            gap: 1,
-          }}
-        >
-          <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
-            Legal
-          </Typography>
-          <Link color="text.secondary" variant="body2" href="#">
-            Terms
-          </Link>
-          <Link color="text.secondary" variant="body2" href="#">
-            Privacy
-          </Link>
-          <Link color="text.secondary" variant="body2" href="#">
-            Contact
-          </Link>
-        </Box>
-      </Box>
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          pt: { xs: 4, sm: 8 },
-          width: '100%',
-          borderTop: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <div>
-          <Link color="text.secondary" variant="body2" href="#">
-            Privacy Policy
-          </Link>
-          <Typography sx={{ display: 'inline', mx: 0.5, opacity: 0.5 }}>
-            &nbsp;•&nbsp;
-          </Typography>
-          <Link color="text.secondary" variant="body2" href="#">
-            Terms of Service
-          </Link>
-          <Copyright />
-        </div>
-        <Stack
-          direction="row"
-          spacing={1}
-          useFlexGap
-          sx={{ justifyContent: 'left', color: 'text.secondary' }}
-        >
-          <IconButton
-            color="inherit"
-            size="small"
-            href="https://github.com/mui"
-            aria-label="GitHub"
-            sx={{ alignSelf: 'center' }}
-          >
-            <FacebookIcon />
-          </IconButton>
-          <IconButton
-            color="inherit"
-            size="small"
-            href="https://x.com/MaterialUI"
-            aria-label="X"
-            sx={{ alignSelf: 'center' }}
-          >
-            <TwitterIcon />
-          </IconButton>
-          <IconButton
-            color="inherit"
-            size="small"
-            href="https://www.linkedin.com/company/mui/"
-            aria-label="LinkedIn"
-            sx={{ alignSelf: 'center' }}
-          >
-            <LinkedInIcon />
-          </IconButton>
-        </Stack>
-      </Box>
-    </Container>
+      </Container>
+    </Box>
   );
 }

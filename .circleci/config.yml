@@ -3,13 +3,9 @@ version: 2.1
 executors:
   php-node-executor:
     docker:
-      - image: cimg/php:8.2-node
+      - image: cimg/php:8.3-node
         environment:
-          DB_HOST: 127.0.0.1
-          DB_PORT: 3306
-          DB_NAME: invoicy_db
-          DB_USER: root
-          DB_PASSWORD: root
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/invoicy_db?serverVersion=5.7
       - image: mysql:5.7
         environment:
           MYSQL_ROOT_PASSWORD: root
@@ -30,19 +26,16 @@ jobs:
           command: |
             dockerize -wait tcp://127.0.0.1:3306 -timeout 60s
       - run:
-          name: Générer le fichier .env
-          command: cp backend/.env.local backend/.env
-      - run:
           name: Installer les dépendances PHP
           command: |
             cd backend
-            composer install
+            composer install --no-interaction --prefer-dist
       - run:
-          name: Exécuter les tests
+          name: Vérifier la syntaxe PHP et exécuter les tests
           command: |
             cd backend
-            ./vendor/bin/php-cs-fixer fix tests 
-            ./vendor/bin/php-cs-fixer fix src
+            find src tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+            ./vendor/bin/phpunit
 
   test_frontend:
     executor: node-executor
@@ -52,8 +45,7 @@ jobs:
           name: Installer les dépendances Node.js
           command: |
             cd frontend
-            npm install
-            npm audit fix
+            npm ci
       - run:
           name: Exécuter les tests Jest
           command: |
@@ -68,7 +60,7 @@ jobs:
           name: Installer les dépendances Node.js
           command: |
             cd frontend
-            npm install
+            npm ci
       - run:
           name: Build du frontend Next.js
           command: |

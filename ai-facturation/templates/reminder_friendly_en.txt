@@ -1,7 +1,9 @@
 Hello {{ name }},
 
-We hope you are well. We noticed invoice due on {{ due_date }} is still open.
-Could you please take a moment to settle it?
+Our records show that invoice {{ invoice_number }}, due on {{ due_date }}, is still outstanding.
+Could you please confirm payment or let us know if you need any further information?
 
-Thank you!
-Billing team
+If you have already made the payment, please disregard this message.
+
+Thank you,
+The Invoicy team

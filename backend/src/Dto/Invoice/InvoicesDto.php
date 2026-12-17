@@ -9,6 +9,9 @@ use Symfony\Component\Serializer\Annotation\Groups;
 class InvoicesDto
 {
     #[Groups(['invoices:read'])]
+    public ?int $id = null;
+
+    #[Groups(['invoices:read'])]
     public string $invoiceNumber;
 
     #[Groups(['invoices:read', 'invoices:write'])]
@@ -29,6 +32,9 @@ class InvoicesDto
     #[Groups(['invoices:read', 'invoices:write'])]
     public ?string $statut;
 
+    #[Groups(['invoices:read', 'invoices:write'])]
+    public ?string $dueDate = null;
+
     #[Groups(['invoices:read'])]
     public ?UserDto $user;
 
@@ -43,6 +49,8 @@ class InvoicesDto
         ?string $statut,
         ?UserDto $user,
         ?ClientDto $client,
+        ?string $dueDate = null,
+        ?int $id = null,
     ) {
         $this->invoiceNumber = $invoiceNumber;
         $this->amountHt = $amountHt;
@@ -51,5 +59,7 @@ class InvoicesDto
         $this->statut = $statut;
         $this->user = $user;
         $this->client = $client;
+        $this->dueDate = $dueDate;
+        $this->id = $id;
     }
 }

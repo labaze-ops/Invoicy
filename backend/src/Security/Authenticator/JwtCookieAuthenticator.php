@@ -3,6 +3,7 @@
 namespace App\Security\Authenticator;
 
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use Lexik\Bundle\JWTAuthenticationBundle\Exception\JWTDecodeFailureException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,7 +39,11 @@ class JwtCookieAuthenticator extends AbstractAuthenticator
         }
 
         // Décoder le JWT
-        $preAuthToken = $this->jwtManager->parse($token);
+        try {
+            $preAuthToken = $this->jwtManager->parse($token);
+        } catch (JWTDecodeFailureException $exception) {
+            throw new AuthenticationException('Invalid JWT token.', 0, $exception);
+        }
 
         if (!$preAuthToken) {
             throw new AuthenticationException('Invalid JWT token.');
@@ -64,7 +69,7 @@ class JwtCookieAuthenticator extends AbstractAuthenticator
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response
     {
         return new JsonResponse([
-            'message' => strtr($exception->getMessageKey(), $exception->getMessageData()),
+            'message' => 'Authentication failed.',
         ], Response::HTTP_UNAUTHORIZED);
     }
 }

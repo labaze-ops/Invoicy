@@ -1,21 +1,50 @@
-import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
 import pickle
+from pathlib import Path
 
-# Charger un CSV ou lire via DB
-df = pd.read_csv("client_behavior.csv")
+DATASET = Path(__file__).with_name("client_behavior.csv")
+MODEL_PATH = Path(__file__).resolve().parents[1] / "model" / "model.pkl"
+REQUIRED_COLUMNS = {
+    "nb_invoices",
+    "avg_late_days",
+    "on_time_ratio",
+    "country_code",
+    "will_pay_late",
+}
 
-X = df[["nb_invoices", "avg_late_days", "on_time_ratio", "country_code"]]
-X["country_code"] = X["country_code"].astype("category").cat.codes  # encode pays
-y = df["will_pay_late"]
+if not DATASET.is_file():
+    raise SystemExit(
+        f"Dataset absent: {DATASET}. Fournissez un CSV documenté avant d'entraîner le modèle."
+    )
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder
 
-model = RandomForestClassifier()
-model.fit(X_train, y_train)
+data = pd.read_csv(DATASET)
+missing_columns = REQUIRED_COLUMNS.difference(data.columns)
+if missing_columns:
+    raise SystemExit(f"Colonnes manquantes dans le dataset: {', '.join(sorted(missing_columns))}")
+if data.empty or data["will_pay_late"].nunique() < 2:
+    raise SystemExit("Le dataset doit contenir des exemples des deux classes de paiement.")
 
-with open("../model/model.pkl", "wb") as f:
-    pickle.dump(model, f)
+features = data[["nb_invoices", "avg_late_days", "on_time_ratio", "country_code"]].copy()
+target = data["will_pay_late"]
+preprocessor = ColumnTransformer(
+    [
+        ("country", OneHotEncoder(handle_unknown="ignore"), ["country_code"]),
+    ],
+    remainder="passthrough",
+)
+model = make_pipeline(
+    preprocessor,
+    RandomForestClassifier(class_weight="balanced", random_state=42),
+)
+model.fit(features, target)
 
-print("Modèle entraîné et sauvegardé.")
+MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+with MODEL_PATH.open("wb") as model_file:
+    pickle.dump(model, model_file)
+
+print(f"Modèle entraîné et sauvegardé dans {MODEL_PATH}.")

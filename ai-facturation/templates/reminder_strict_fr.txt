@@ -1,8 +1,7 @@
 Bonjour {{ name }},
 
-Malgré nos précédents rappels, votre facture échue le {{ due_date }} reste impayée.
-
-Nous vous prions de régulariser cette situation immédiatement.
+La facture {{ invoice_number }}, arrivée à échéance le {{ due_date }}, reste en attente depuis plusieurs semaines.
+Nous vous remercions de bien vouloir procéder au règlement ou de nous contacter afin que nous puissions faire le point.
 
 Cordialement,
-Service Comptabilité
+L'équipe Invoicy

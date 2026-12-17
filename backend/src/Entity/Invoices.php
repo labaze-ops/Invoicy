@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 // use ApiPlatform\Metadata\Delete;
 // use ApiPlatform\Metadata\Get;
 // use ApiPlatform\Metadata\Post;
@@ -15,6 +17,10 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ApiResource(
+    operations: [
+        new GetCollection(security: "is_granted('ROLE_USER')"),
+        new Get(security: "is_granted('ROLE_USER')"),
+    ],
     normalizationContext: ['groups' => ['invoices:read']],
     denormalizationContext: ['groups' => ['invoices:write']],
     input: InvoicesDto::class,
@@ -22,6 +28,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
     provider: StateInvoiceProvider::class,
 )]
 #[ORM\Entity(repositoryClass: InvoicesRepository::class)]
+#[ORM\Index(name: 'IDX_INVOICES_REMINDER_DUE', columns: ['reminder_sent_at', 'due_date', 'statut'])]
 class Invoices
 {
     #[ORM\Id]
@@ -35,6 +42,13 @@ class Invoices
 
     #[ORM\Column]
     private ?\DateTimeImmutable $created_at = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    #[Groups(['invoices:read', 'invoices:write'])]
+    private ?\DateTimeImmutable $due_date = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $reminder_sent_at = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 15, scale: 2, nullable: true)]
     #[Groups(['invoices:read', 'invoices:write'])]
@@ -83,6 +97,30 @@ class Invoices
     public function setCreatedAt(\DateTimeImmutable $created_at): static
     {
         $this->created_at = $created_at;
+
+        return $this;
+    }
+
+    public function getDueDate(): ?\DateTimeImmutable
+    {
+        return $this->due_date;
+    }
+
+    public function setDueDate(?\DateTimeImmutable $due_date): static
+    {
+        $this->due_date = $due_date;
+
+        return $this;
+    }
+
+    public function getReminderSentAt(): ?\DateTimeImmutable
+    {
+        return $this->reminder_sent_at;
+    }
+
+    public function setReminderSentAt(?\DateTimeImmutable $reminder_sent_at): static
+    {
+        $this->reminder_sent_at = $reminder_sent_at;
 
         return $this;
     }

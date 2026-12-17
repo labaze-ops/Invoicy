@@ -30,7 +30,7 @@ class RegistrationService
         return $values;
     }
 
-    public function register(string $firstName, string $lastName, string $email, string $password, string $statut, string $siren, string $siret, string $num_rcs, string $capital_social): JsonResponse
+    public function register(string $firstName, string $lastName, string $email, string $password, string $statut, string $siren, string $siret, string $num_rcs, string $capital_social): array
     {
         $user = new User();
         $user->setEmail($email);
@@ -48,47 +48,77 @@ class RegistrationService
         $user->setVerified(false);
         $user->setRoles(['ROLE_USER']);
 
+        $token = $this->JWTManager->create($user);
         $this->entityManager->persist($user);
         $this->entityManager->flush();
         $id = $user->getId();
-        // create a new token for the user with the user id and email
-        $token = $this->JWTManager->create($user);
 
-        return new JsonResponse(['success' => 'Registration successful!', 'user_id' => $id, 'email' => $user->getEmail(), 'firstname' => $user->getFirstname(), 'token' => $token], 201);
+        return ['success' => 'Registration successful!', 'user_id' => $id, 'email' => $user->getEmail(), 'firstname' => $user->getFirstname(), 'token' => $token];
     }
 
     public function validateRegistrationData(array $data): ?JsonResponse
     {
-        // var_dump($data);
-        $emailExist = $this->userRepository->findBy(['email' => $data['email']]);
+        foreach (['email', 'password', 'confirmPassword', 'firstName', 'lastName', 'statut'] as $field) {
+            if (!isset($data[$field]) || !is_string($data[$field]) || '' === trim($data[$field])) {
+                return new JsonResponse(['error' => 'All fields are required.'], 400);
+            }
+        }
 
-        if ($emailExist) {
-            return new JsonResponse(['error' => 'Email already exist.'], 400);
-        } elseif (empty($data['email']) || empty($data['password']) || empty($data['confirmPassword']) || empty($data['firstName']) || empty($data['lastName']) || empty($data['statut'])) {
-            return new JsonResponse(['error' => 'All fields are required.'], 400);
-        } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+        foreach (['siren', 'siret', 'num_rcs', 'capital_social'] as $field) {
+            if (isset($data[$field]) && !is_string($data[$field])) {
+                return new JsonResponse(['error' => 'Invalid registration data.'], 400);
+            }
+        }
+
+        if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
             return new JsonResponse(['error' => 'Invalid email format.'], 400);
-        } elseif ($data['password'] !== $data['confirmPassword']) {
+        }
+
+        if ($this->userRepository->findOneBy(['email' => $data['email']])) {
+            return new JsonResponse(['error' => 'Email already exist.'], 400);
+        }
+
+        if ($data['password'] !== $data['confirmPassword']) {
             return new JsonResponse(['error' => 'Passwords do not match.'], 400);
-        } elseif (strlen($data['password']) < 12) {
+        }
+
+        if (strlen($data['password']) < 12) {
             return new JsonResponse(['error' => 'Password must be at least 12 characters long.'], 400);
-        } elseif (!preg_match('/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{12,}/', $data['password'])) {
+        }
+
+        if (!preg_match('/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{12,}/', $data['password'])) {
             return new JsonResponse(['error' => 'Password is not secure.'], 400);
-        } elseif (!preg_match('/^[a-zA-Z]{2,}$/', $data['firstName']) || !preg_match('/^[a-zA-Z]{2,}$/', $data['lastName'])) {
+        }
+
+        if (!preg_match('/^[a-zA-Z]{2,}$/', $data['firstName']) || !preg_match('/^[a-zA-Z]{2,}$/', $data['lastName'])) {
             return new JsonResponse(['error' => 'First name and last name must contain only letters.'], 400);
-        } elseif (!in_array($data['statut'], ['free-lance', 'EI', 'SARL', 'EURL', 'SASU'])) {
+        }
+
+        if (!in_array($data['statut'], ['free-lance', 'EI', 'SARL', 'EURL', 'SASU'], true)) {
             return new JsonResponse(['error' => 'Invalid statut.'], 400);
-        } elseif (!empty($data['siren']) && (!is_numeric($data['siren']) || 9 !== strlen($data['siren']))) {
+        }
+
+        if (!empty($data['siren']) && (!ctype_digit((string) $data['siren']) || 9 !== strlen($data['siren']))) {
             return new JsonResponse(['error' => 'Invalid Siren number.'], 400);
-        } elseif (!empty($data['siret']) && (!is_numeric($data['siret']) || 14 !== strlen($data['siret']))) {
+        }
+
+        if (!empty($data['siret']) && (!ctype_digit((string) $data['siret']) || 14 !== strlen($data['siret']))) {
             return new JsonResponse(['error' => 'Invalid Siret number.'], 400);
-        } elseif (!empty($data['num_rcs']) && (!is_numeric($data['num_rcs']))) {
+        }
+
+        if (!empty($data['num_rcs']) && !ctype_digit((string) $data['num_rcs'])) {
             return new JsonResponse(['error' => 'Invalid num RCS.'], 400);
-        } elseif (!empty($data['capital_social']) && (!is_numeric($data['capital_social']))) {
+        }
+
+        if (!empty($data['capital_social']) && !is_numeric($data['capital_social'])) {
             return new JsonResponse(['error' => 'Invalid capital social.'], 400);
-        } elseif (true !== $data['acceptTerms']) {
+        }
+
+        if (true !== ($data['acceptTerms'] ?? false)) {
             return new JsonResponse(['error' => 'You must accept the terms.'], 400);
-        } elseif ('Password is not secure' === $this->passwordChecker->isPasswordBanned($data['password'])) {
+        }
+
+        if ($this->passwordChecker->isPasswordBanned($data['password'])) {
             return new JsonResponse(['error' => 'Password is not secure.'], 400);
         }
 

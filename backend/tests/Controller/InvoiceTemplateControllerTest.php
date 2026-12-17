@@ -2,15 +2,16 @@
 
 namespace App\Tests\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-final class InvoiceTemplateControllerTest extends WebTestCase
+final class InvoiceTemplateControllerTest extends KernelTestCase
 {
+    use KernelRequestTrait;
+
     public function testIndex(): void
     {
-        $client = static::createClient();
-        $client->request('GET', '/invoice/template');
+        $response = $this->requestWithoutAuthentication('GET', '/api/invoice_templates');
 
-        self::assertResponseIsSuccessful();
+        self::assertSame(401, $response->getStatusCode());
     }
 }

@@ -23,6 +23,6 @@ class PasswordChecker
 
         $bannedPasswords = $cacheItem->get();
 
-        return isset($bannedPasswords[$password]);
+        return in_array($password, $bannedPasswords, true);
     }
 }

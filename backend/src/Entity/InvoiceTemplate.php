@@ -6,9 +6,10 @@ use ApiPlatform\Metadata\ApiResource;
 use App\Repository\InvoiceTemplateRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Ignore;
 
 #[ORM\Entity(repositoryClass: InvoiceTemplateRepository::class)]
-#[ApiResource]
+#[ApiResource(security: "is_granted('ROLE_ADMIN')")]
 class InvoiceTemplate
 {
     #[ORM\Id]
@@ -29,6 +30,7 @@ class InvoiceTemplate
     private ?bool $isDefault = null;
 
     #[ORM\ManyToOne(inversedBy: 'invoiceTemplates')]
+    #[Ignore]
     private ?User $user = null;
 
     public function getId(): ?int
