@@ -29,7 +29,7 @@ interface AdminSidebarProps {
   onNavigate?: () => void;
   onLogout: () => void;
   badges: Record<BadgeKey, number>;
-  user?: { name: string; email?: string };
+  user?: { name: string; firstname: string; email?: string };
 }
 
 const BADGE_COLORS: Record<BadgeKey, 'error' | 'warning'> = {
@@ -56,17 +56,12 @@ export default function AdminSidebar({
 }: AdminSidebarProps) {
   const pathname = usePathname();
 
-  const initials = (name: string) => {
-    return (
-      name
-        .split(' ')
-        .filter(Boolean)
-        .slice(0, 2)
-        .map(part => part[0]?.toUpperCase())
-        .join('') || '?'
-    );
-  };
-
+ const initials = (value: string) => {
+  return value
+    .split(" ")
+    .map(word => word.charAt(0).toUpperCase())
+    .join("");
+};
 
   return (
     <Box
@@ -101,7 +96,7 @@ export default function AdminSidebar({
               background: 'linear-gradient(135deg, #5b7cff 0%, #b5179e 100%)',
             }}
           >
-            {user ? initials(user.name) : '?'}
+            {user ? initials(user.name + '' + user.firstname) : '?'}
           </Box>
         ) : (
           <Link href="/admin/dashboard" onClick={onNavigate} aria-label="Invoicy - tableau de bord">
