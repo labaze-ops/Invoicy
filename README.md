@@ -291,11 +291,7 @@ Pour toute question ou problème:
 3. Vérifier les [FAQs](API_INTEGRATION_GUIDE.md)
 4. Ouvrir une issue
 
-## 👥 Auteur
 
-Créé avec ❤️ par Copilot IA SDK VS Code
-
----
 
 **Version**: 1.0.0  
 **Statut**: ✅ Prêt pour Production  
